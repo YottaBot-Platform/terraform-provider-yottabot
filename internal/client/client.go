@@ -119,6 +119,7 @@ func (c *Client) Do(ctx context.Context, method, path string, body, out any) err
 		req.Header.Set("Authorization", "Bearer "+tok)
 	}
 	req.Header.Set("X-Yotta-Client-Version", Version)
+	req.Header.Set("X-Yotta-Client", "terraform")
 	req.Header.Set("Accept", "application/json")
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")

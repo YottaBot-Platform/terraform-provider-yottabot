@@ -16,10 +16,11 @@ func testClient(t *testing.T, h http.HandlerFunc) (*Client, func()) {
 }
 
 func TestClient_SendsAuthAndVersionHeaders(t *testing.T) {
-	var gotAuth, gotVersion, gotAccept string
+	var gotAuth, gotVersion, gotClient, gotAccept string
 	c, done := testClient(t, func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = r.Header.Get("Authorization")
 		gotVersion = r.Header.Get("X-Yotta-Client-Version")
+		gotClient = r.Header.Get("X-Yotta-Client")
 		gotAccept = r.Header.Get("Accept")
 		_, _ = w.Write([]byte(`{"id":"x"}`))
 	})
@@ -36,6 +37,9 @@ func TestClient_SendsAuthAndVersionHeaders(t *testing.T) {
 	}
 	if gotVersion == "" {
 		t.Error("X-Yotta-Client-Version not sent — the platform uses it for deprecation hints")
+	}
+	if gotClient != "terraform" {
+		t.Errorf("X-Yotta-Client = %q — the platform records it as how a change was reported", gotClient)
 	}
 	if gotAccept != "application/json" {
 		t.Errorf("Accept = %q", gotAccept)
